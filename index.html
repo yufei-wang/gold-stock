@@ -76,6 +76,7 @@
     </div>
 
     <div class="container">
+        <p id="monthNotice" role="status" style="display:none;margin-bottom:16px;padding:12px 16px;background:#fff8e1;color:#705800;border-radius:6px;line-height:1.6;"></p>
         <!-- 图表 -->
         <div class="chart-row">
             <div class="chart-box">
@@ -234,10 +235,19 @@
             const filtered = getFiltered();
 
             document.getElementById('tableCount').textContent = `共 ${filtered.length} 条${filtered.length !== allRecords.length ? ` / 全部 ${allRecords.length} 条` : ''}`;
+            const notices = [];
+            const missingComparison = allRecords.find(r => String(r.change || '').startsWith('待补'));
+            if (missingComparison) notices.push(`${missingComparison.change}，暂不计算较上月变化。`);
+            if (currentMonth === '2026-11') notices.push('本期已排除隐藏的9月旧东方名单；建投按原表完整纳入14条推荐，推荐理由逐券商保留。');
+            const notice = document.getElementById('monthNotice');
+            notice.textContent = notices.join(' ');
+            notice.style.display = notices.length ? 'block' : 'none';
 
             renderTable(filtered);
-            renderTopChart(allRecords);
-            renderChangeChart(allRecords);
+            if (typeof echarts !== 'undefined') {
+                renderTopChart(allRecords);
+                renderChangeChart(allRecords);
+            }
         }
 
         function renderTable(records) {
@@ -266,13 +276,13 @@
 
                 return `<tr>
                     <td class="col-rank">${i+1}</td>
-                    <td>${r.industry}</td>
-                    <td style="white-space:nowrap;">${r.code}</td>
-                    <td class="col-name">${r.name}</td>
+                    <td>${escHtml(r.industry || '')}</td>
+                    <td style="white-space:nowrap;">${escHtml(r.code || '')}</td>
+                    <td class="col-name" title="${escHtml(r.validation_note || '')}">${escHtml(r.name || '')}</td>
                     <td class="col-count">${r.count}</td>
                     <td class="col-change">${changeBadge(r.change)}</td>
                     <td style="text-align:center;white-space:nowrap;">${priceHtml}</td>
-                    <td style="font-size:12px;max-width:200px;white-space:normal;">${r.analysts}</td>
+                    <td style="font-size:12px;max-width:200px;white-space:normal;">${escHtml(r.analysts || '')}</td>
                     <td class="col-reason">${reasonHtml}</td>
                 </tr>`;
             }).join('');
@@ -285,7 +295,7 @@
         function changeBadge(val) {
             if (val === '新增') return '<span class="badge badge-new">新增</span>';
             const num = parseInt(val);
-            if (isNaN(num)) return `<span class="badge badge-same">${val || '-'}</span>`;
+            if (isNaN(num)) return `<span class="badge badge-same">${escHtml(val || '-')}</span>`;
             if (num > 0) return `<span class="badge badge-up">↑${num}</span>`;
             if (num < 0) return `<span class="badge badge-down">↓${Math.abs(num)}</span>`;
             return '<span class="badge badge-same">持平</span>';

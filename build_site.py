@@ -45,6 +45,7 @@ def parse_summary_sheet(ws):
     count_col = headers.get('推荐次数')
     analyst_col = headers.get('券商/分析师')
     reason_col = headers.get('推荐理由')
+    note_col = headers.get('数据核验说明')
 
     # 找变化列（列名含"变化"）
     change_col = None
@@ -98,6 +99,7 @@ def parse_summary_sheet(ws):
             'analysts': analyst,
             'change': change,
             'reason': reason,
+            **({'validation_note': str(ws.cell(row=r, column=note_col).value or '')} if note_col else {}),
         })
 
     return records
@@ -123,6 +125,7 @@ MONTH_BASE_DATE = {
     '2026-07': '20260701',
     '2026-08': '20260801',
     '2026-09': '20260901',
+    '2026-11': '20261102',
 }
 
 
@@ -166,7 +169,7 @@ def scan_and_build():
     prices_data = load_prices()
     if prices_data:
         prices = prices_data.get('prices', {})
-        latest_date = prices_data.get('latest_date', '20260703')
+        latest_date = prices_data.get('latest_date')
         data['prices_meta'] = {
             'generated_at': prices_data.get('generated_at'),
             'latest_date': latest_date,
@@ -203,7 +206,7 @@ def scan_and_build():
                 r['latest_price'] = latest_price
                 r['currency'] = p.get('currency', 'CNY')
                 r['base_date'] = base_date
-                if base_price and latest_price:
+                if base_price and latest_price and latest_date and latest_date >= base_date:
                     r['change_pct'] = round((latest_price - base_price) / base_price * 100, 2)
                     matched += 1
                 else:
