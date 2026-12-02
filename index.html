@@ -239,6 +239,7 @@
             const missingComparison = allRecords.find(r => String(r.change || '').startsWith('待补'));
             if (missingComparison) notices.push(`${missingComparison.change}，暂不计算较上月变化。`);
             if (currentMonth === '2026-11') notices.push('本期已排除隐藏的9月旧东方名单；建投按原表完整纳入14条推荐，推荐理由逐券商保留。');
+            if (currentMonth === '2026-12') notices.push('本期按14家券商有效名单汇总，已排除隐藏的旧东方名单。推荐理由逐券商保留，空理由明确标注；较上月为对比11月总结。');
             const notice = document.getElementById('monthNotice');
             notice.textContent = notices.join(' ');
             notice.style.display = notices.length ? 'block' : 'none';
